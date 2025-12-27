@@ -9,21 +9,31 @@ use Yii;
 
 /**
  * Streaming export service for large datasets.
- * Writes directly to php://output in chunks to avoid memory issues.
+ * Uses ExportWriterInterface for output strategy (HTTP, file, etc.).
  *
  * Solves the problem of exporting millions of records without memory overflow.
+ *
+ * Design decisions:
+ * - Batch processing (configurable size) to limit memory usage
+ * - Writer abstraction for testability and flexibility
+ * - Column configuration for customizable output
  */
 class HistoryExportService
 {
     /**
      * @var int Number of records to process per batch
      */
-    private $batchSize = 1000;
+    private $batchSize;
 
     /**
      * @var HistoryEventRegistry
      */
     private $registry;
+
+    /**
+     * @var ExportWriterInterface
+     */
+    private $writer;
 
     /**
      * @var array Column configuration for export
@@ -32,12 +42,29 @@ class HistoryExportService
 
     /**
      * @param HistoryEventRegistry $registry
+     * @param ExportWriterInterface|null $writer Defaults to HttpCsvWriter
      * @param int $batchSize
      */
-    public function __construct(HistoryEventRegistry $registry, int $batchSize = 1000)
-    {
+    public function __construct(
+        HistoryEventRegistry $registry,
+        ?ExportWriterInterface $writer = null,
+        int $batchSize = 1000
+    ) {
         $this->registry = $registry;
+        $this->writer = $writer ?? new HttpCsvWriter();
         $this->batchSize = $batchSize;
+    }
+
+    /**
+     * Set custom writer (for testing or different output targets).
+     *
+     * @param ExportWriterInterface $writer
+     * @return self
+     */
+    public function setWriter(ExportWriterInterface $writer): self
+    {
+        $this->writer = $writer;
+        return $this;
     }
 
     /**
@@ -54,7 +81,6 @@ class HistoryExportService
 
     /**
      * Export data to CSV using streaming.
-     * Writes directly to php://output to handle large datasets.
      *
      * @param ActiveQuery $query
      * @param string $filename
@@ -62,30 +88,28 @@ class HistoryExportService
      */
     public function exportToCsv(ActiveQuery $query, string $filename = 'export.csv'): void
     {
-        $this->setHeaders($filename, 'text/csv');
+        $this->writer->open($filename);
 
-        $output = fopen('php://output', 'w');
+        try {
+            // Write header row
+            $this->writer->writeRow($this->getHeaderRow());
 
-        // Write UTF-8 BOM for Excel compatibility
-        fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            // Process in batches to save memory
+            $batchCount = 0;
+            foreach ($query->batch($this->batchSize) as $batch) {
+                foreach ($batch as $model) {
+                    $this->writer->writeRow($this->getDataRow($model));
+                }
 
-        // Write header row
-        fputcsv($output, $this->getHeaderRow());
-
-        // Process in batches to save memory
-        foreach ($query->batch($this->batchSize) as $batch) {
-            foreach ($batch as $model) {
-                fputcsv($output, $this->getDataRow($model));
+                // Flush periodically
+                $batchCount++;
+                if ($batchCount % 5 === 0) {
+                    $this->writer->flush();
+                }
             }
-
-            // Flush output buffer periodically
-            if (ob_get_level() > 0) {
-                ob_flush();
-            }
-            flush();
+        } finally {
+            $this->writer->close();
         }
-
-        fclose($output);
     }
 
     /**
@@ -153,22 +177,6 @@ class HistoryExportService
             }
         }
         return $row;
-    }
-
-    /**
-     * Set HTTP headers for file download.
-     *
-     * @param string $filename
-     * @param string $contentType
-     * @return void
-     */
-    private function setHeaders(string $filename, string $contentType): void
-    {
-        header('Content-Type: ' . $contentType . '; charset=utf-8');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
-        header('Pragma: no-cache');
-        header('Expires: 0');
-        header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
     }
 }
 
