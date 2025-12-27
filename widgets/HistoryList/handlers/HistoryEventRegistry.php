@@ -19,12 +19,12 @@ class HistoryEventRegistry extends Component
     /**
      * @var HistoryEventHandlerInterface[]
      */
-    private array $handlers = [];
+    private $handlers = [];
 
     /**
      * @var HistoryEventHandlerInterface
      */
-    private HistoryEventHandlerInterface $defaultHandler;
+    private $defaultHandler;
 
     /**
      * Initialize registry with default handlers.

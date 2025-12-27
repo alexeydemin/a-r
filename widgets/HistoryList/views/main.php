@@ -1,6 +1,7 @@
 <?php
 
 use app\models\search\HistorySearch;
+use app\widgets\HistoryList\handlers\HistoryEventRegistry;
 use yii\data\ActiveDataProvider;
 use yii\helpers\Html;
 use yii\widgets\ListView;
@@ -10,6 +11,7 @@ use yii\widgets\Pjax;
 /* @var $dataProvider ActiveDataProvider */
 /* @var $model HistorySearch */
 /* @var $linkExport string */
+/* @var $registry HistoryEventRegistry */
 
 ?>
 
@@ -35,6 +37,9 @@ use yii\widgets\Pjax;
 <?php echo ListView::widget([
     'dataProvider' => $dataProvider,
     'itemView' => '_item',
+    'viewParams' => [
+        'registry' => $registry,
+    ],
     'options' => [
         'tag' => 'ul',
         'class' => 'list-group'
