@@ -142,6 +142,46 @@ class History extends ActiveRecord
     }
 
     /**
+     * Get related Task.
+     *
+     * @return ActiveQuery
+     */
+    public function getTask()
+    {
+        return $this->hasOne(Task::class, ['id' => 'object_id']);
+    }
+
+    /**
+     * Get related SMS.
+     *
+     * @return ActiveQuery
+     */
+    public function getSms()
+    {
+        return $this->hasOne(Sms::class, ['id' => 'object_id']);
+    }
+
+    /**
+     * Get related Call.
+     *
+     * @return ActiveQuery
+     */
+    public function getCall()
+    {
+        return $this->hasOne(Call::class, ['id' => 'object_id']);
+    }
+
+    /**
+     * Get related Fax.
+     *
+     * @return ActiveQuery
+     */
+    public function getFax()
+    {
+        return $this->hasOne(Fax::class, ['id' => 'object_id']);
+    }
+
+    /**
      * @return array
      * @deprecated Use HistoryEventType::labels() instead
      */
