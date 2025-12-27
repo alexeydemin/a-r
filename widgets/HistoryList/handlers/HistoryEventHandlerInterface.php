@@ -27,6 +27,15 @@ interface HistoryEventHandlerInterface
     public function getViewData(History $model): array;
 
     /**
+     * Get the view template name for rendering this event.
+     * Allows handlers to specify custom templates.
+     *
+     * @param History $model
+     * @return string Template name (e.g., '_item_common', '_item_statuses_change')
+     */
+    public function getViewTemplate(History $model): string;
+
+    /**
      * Get data for export (plain text, no HTML).
      *
      * @param History $model

@@ -31,6 +31,14 @@ class DefaultEventHandler extends AbstractHistoryEventHandler
     /**
      * @inheritdoc
      */
+    public function getViewTemplate(History $model): string
+    {
+        return self::DEFAULT_TEMPLATE;
+    }
+
+    /**
+     * @inheritdoc
+     */
     public function getViewData(History $model): array
     {
         return $this->buildViewData(

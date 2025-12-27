@@ -12,6 +12,11 @@ use Yii;
 abstract class AbstractHistoryEventHandler implements HistoryEventHandlerInterface
 {
     /**
+     * Default view template.
+     */
+    protected const DEFAULT_TEMPLATE = '_item_common';
+
+    /**
      * List of events this handler supports.
      * Override in child classes.
      *
@@ -25,6 +30,14 @@ abstract class AbstractHistoryEventHandler implements HistoryEventHandlerInterfa
     public function supports(History $model): bool
     {
         return in_array($model->event, $this->getSupportedEvents(), true);
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function getViewTemplate(History $model): string
+    {
+        return static::DEFAULT_TEMPLATE;
     }
 
     /**

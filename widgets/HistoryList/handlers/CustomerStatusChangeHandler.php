@@ -12,11 +12,24 @@ use app\widgets\HistoryList\enums\HistoryEventType;
 class CustomerStatusChangeHandler extends AbstractHistoryEventHandler
 {
     /**
+     * View template for status change events.
+     */
+    protected const STATUS_CHANGE_TEMPLATE = '_item_statuses_change';
+
+    /**
      * @inheritdoc
      */
     protected function getSupportedEvents(): array
     {
         return HistoryEventType::customerStatusEvents();
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function getViewTemplate(History $model): string
+    {
+        return self::STATUS_CHANGE_TEMPLATE;
     }
 
     /**
