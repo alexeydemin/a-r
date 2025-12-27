@@ -52,6 +52,29 @@ abstract class AbstractHistoryEventHandler implements HistoryEventHandlerInterfa
     }
 
     /**
+     * Safely get related object property with fallback.
+     *
+     * @param object|null $object
+     * @param string $property
+     * @param mixed $default
+     * @return mixed
+     */
+    protected function safeGet(?object $object, string $property, $default = null)
+    {
+        return $object->{$property} ?? $default;
+    }
+
+    /**
+     * Format deleted/missing object placeholder.
+     *
+     * @return string
+     */
+    protected function deletedPlaceholder(): string
+    {
+        return '<i>' . Yii::t('app', 'Deleted') . '</i>';
+    }
+
+    /**
      * Build standard view data array.
      *
      * @param History $model
@@ -87,10 +110,10 @@ abstract class AbstractHistoryEventHandler implements HistoryEventHandlerInterfa
     protected function buildExportData(History $model, string $message): array
     {
         return [
-            'date' => $model->ins_ts,
+            'date' => $model->ins_ts ?? '',
             'user' => $this->getUsername($model),
-            'type' => $model->object,
-            'event' => $model->eventText,
+            'type' => $model->object ?? '',
+            'event' => $model->eventText ?? '',
             'message' => strip_tags($message),
         ];
     }

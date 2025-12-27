@@ -64,7 +64,7 @@ class CallEventHandler extends AbstractHistoryEventHandler
     private function buildBody(?Call $call): string
     {
         if (!$call) {
-            return '<i>Deleted</i>';
+            return $this->deletedPlaceholder();
         }
 
         $body = $call->totalStatusText;
