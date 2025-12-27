@@ -4,6 +4,7 @@ namespace app\widgets\HistoryList\handlers;
 
 use app\models\Customer;
 use app\models\History;
+use app\widgets\HistoryList\enums\HistoryEventType;
 
 /**
  * Handler for Customer status change events: type and quality changes.
@@ -15,10 +16,7 @@ class CustomerStatusChangeHandler extends AbstractHistoryEventHandler
      */
     protected function getSupportedEvents(): array
     {
-        return [
-            History::EVENT_CUSTOMER_CHANGE_TYPE,
-            History::EVENT_CUSTOMER_CHANGE_QUALITY,
-        ];
+        return HistoryEventType::customerStatusEvents();
     }
 
     /**
@@ -26,7 +24,7 @@ class CustomerStatusChangeHandler extends AbstractHistoryEventHandler
      */
     public function getViewData(History $model): array
     {
-        $isTypeChange = $model->event === History::EVENT_CUSTOMER_CHANGE_TYPE;
+        $isTypeChange = $model->event === HistoryEventType::CUSTOMER_TYPE_CHANGE;
         $attribute = $isTypeChange ? 'type' : 'quality';
 
         $oldValue = $this->getDisplayValue($model, $attribute, 'old');
@@ -51,7 +49,7 @@ class CustomerStatusChangeHandler extends AbstractHistoryEventHandler
      */
     public function getExportData(History $model): array
     {
-        $isTypeChange = $model->event === History::EVENT_CUSTOMER_CHANGE_TYPE;
+        $isTypeChange = $model->event === HistoryEventType::CUSTOMER_TYPE_CHANGE;
         $attribute = $isTypeChange ? 'type' : 'quality';
 
         $oldValue = $this->getDisplayValue($model, $attribute, 'old');

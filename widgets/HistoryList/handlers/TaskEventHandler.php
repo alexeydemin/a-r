@@ -3,6 +3,7 @@
 namespace app\widgets\HistoryList\handlers;
 
 use app\models\History;
+use app\widgets\HistoryList\enums\HistoryEventType;
 
 /**
  * Handler for Task-related events: created, updated, completed.
@@ -14,11 +15,7 @@ class TaskEventHandler extends AbstractHistoryEventHandler
      */
     protected function getSupportedEvents(): array
     {
-        return [
-            History::EVENT_CREATED_TASK,
-            History::EVENT_UPDATED_TASK,
-            History::EVENT_COMPLETED_TASK,
-        ];
+        return HistoryEventType::taskEvents();
     }
 
     /**

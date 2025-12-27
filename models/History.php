@@ -3,6 +3,7 @@
 namespace app\models;
 
 use app\models\traits\ObjectNameTrait;
+use app\widgets\HistoryList\enums\HistoryEventType;
 use Yii;
 use yii\db\ActiveQuery;
 use yii\db\ActiveRecord;
@@ -33,21 +34,54 @@ class History extends ActiveRecord
 {
     use ObjectNameTrait;
 
-    const EVENT_CREATED_TASK = 'created_task';
-    const EVENT_UPDATED_TASK = 'updated_task';
-    const EVENT_COMPLETED_TASK = 'completed_task';
+    /**
+     * @deprecated Use HistoryEventType::TASK_CREATED instead
+     */
+    const EVENT_CREATED_TASK = HistoryEventType::TASK_CREATED;
+    /**
+     * @deprecated Use HistoryEventType::TASK_UPDATED instead
+     */
+    const EVENT_UPDATED_TASK = HistoryEventType::TASK_UPDATED;
+    /**
+     * @deprecated Use HistoryEventType::TASK_COMPLETED instead
+     */
+    const EVENT_COMPLETED_TASK = HistoryEventType::TASK_COMPLETED;
 
-    const EVENT_INCOMING_SMS = 'incoming_sms';
-    const EVENT_OUTGOING_SMS = 'outgoing_sms';
+    /**
+     * @deprecated Use HistoryEventType::SMS_INCOMING instead
+     */
+    const EVENT_INCOMING_SMS = HistoryEventType::SMS_INCOMING;
+    /**
+     * @deprecated Use HistoryEventType::SMS_OUTGOING instead
+     */
+    const EVENT_OUTGOING_SMS = HistoryEventType::SMS_OUTGOING;
 
-    const EVENT_INCOMING_CALL = 'incoming_call';
-    const EVENT_OUTGOING_CALL = 'outgoing_call';
+    /**
+     * @deprecated Use HistoryEventType::CALL_INCOMING instead
+     */
+    const EVENT_INCOMING_CALL = HistoryEventType::CALL_INCOMING;
+    /**
+     * @deprecated Use HistoryEventType::CALL_OUTGOING instead
+     */
+    const EVENT_OUTGOING_CALL = HistoryEventType::CALL_OUTGOING;
 
-    const EVENT_INCOMING_FAX = 'incoming_fax';
-    const EVENT_OUTGOING_FAX = 'outgoing_fax';
+    /**
+     * @deprecated Use HistoryEventType::FAX_INCOMING instead
+     */
+    const EVENT_INCOMING_FAX = HistoryEventType::FAX_INCOMING;
+    /**
+     * @deprecated Use HistoryEventType::FAX_OUTGOING instead
+     */
+    const EVENT_OUTGOING_FAX = HistoryEventType::FAX_OUTGOING;
 
-    const EVENT_CUSTOMER_CHANGE_TYPE = 'customer_change_type';
-    const EVENT_CUSTOMER_CHANGE_QUALITY = 'customer_change_quality';
+    /**
+     * @deprecated Use HistoryEventType::CUSTOMER_TYPE_CHANGE instead
+     */
+    const EVENT_CUSTOMER_CHANGE_TYPE = HistoryEventType::CUSTOMER_TYPE_CHANGE;
+    /**
+     * @deprecated Use HistoryEventType::CUSTOMER_QUALITY_CHANGE instead
+     */
+    const EVENT_CUSTOMER_CHANGE_QUALITY = HistoryEventType::CUSTOMER_QUALITY_CHANGE;
 
     /**
      * @inheritdoc
@@ -109,35 +143,21 @@ class History extends ActiveRecord
 
     /**
      * @return array
+     * @deprecated Use HistoryEventType::labels() instead
      */
     public static function getEventTexts()
     {
-        return [
-            self::EVENT_CREATED_TASK => Yii::t('app', 'Task created'),
-            self::EVENT_UPDATED_TASK => Yii::t('app', 'Task updated'),
-            self::EVENT_COMPLETED_TASK => Yii::t('app', 'Task completed'),
-
-            self::EVENT_INCOMING_SMS => Yii::t('app', 'Incoming message'),
-            self::EVENT_OUTGOING_SMS => Yii::t('app', 'Outgoing message'),
-
-            self::EVENT_CUSTOMER_CHANGE_TYPE => Yii::t('app', 'Type changed'),
-            self::EVENT_CUSTOMER_CHANGE_QUALITY => Yii::t('app', 'Property changed'),
-
-            self::EVENT_OUTGOING_CALL => Yii::t('app', 'Outgoing call'),
-            self::EVENT_INCOMING_CALL => Yii::t('app', 'Incoming call'),
-
-            self::EVENT_INCOMING_FAX => Yii::t('app', 'Incoming fax'),
-            self::EVENT_OUTGOING_FAX => Yii::t('app', 'Outgoing fax'),
-        ];
+        return HistoryEventType::labels();
     }
 
     /**
      * @param $event
      * @return mixed
+     * @deprecated Use HistoryEventType::label($event) instead
      */
     public static function getEventTextByEvent($event)
     {
-        return static::getEventTexts()[$event] ?? $event;
+        return HistoryEventType::label($event);
     }
 
     /**

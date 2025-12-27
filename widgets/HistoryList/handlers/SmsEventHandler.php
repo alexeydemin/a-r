@@ -4,6 +4,7 @@ namespace app\widgets\HistoryList\handlers;
 
 use app\models\History;
 use app\models\Sms;
+use app\widgets\HistoryList\enums\HistoryEventType;
 use Yii;
 
 /**
@@ -16,10 +17,7 @@ class SmsEventHandler extends AbstractHistoryEventHandler
      */
     protected function getSupportedEvents(): array
     {
-        return [
-            History::EVENT_INCOMING_SMS,
-            History::EVENT_OUTGOING_SMS,
-        ];
+        return HistoryEventType::smsEvents();
     }
 
     /**

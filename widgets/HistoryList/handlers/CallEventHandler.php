@@ -4,6 +4,7 @@ namespace app\widgets\HistoryList\handlers;
 
 use app\models\Call;
 use app\models\History;
+use app\widgets\HistoryList\enums\HistoryEventType;
 
 /**
  * Handler for Call-related events: incoming and outgoing calls.
@@ -15,10 +16,7 @@ class CallEventHandler extends AbstractHistoryEventHandler
      */
     protected function getSupportedEvents(): array
     {
-        return [
-            History::EVENT_INCOMING_CALL,
-            History::EVENT_OUTGOING_CALL,
-        ];
+        return HistoryEventType::callEvents();
     }
 
     /**

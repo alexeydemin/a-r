@@ -3,6 +3,7 @@
 namespace app\widgets\HistoryList\handlers;
 
 use app\models\History;
+use app\widgets\HistoryList\enums\HistoryEventType;
 use yii\helpers\Html;
 use Yii;
 
@@ -16,10 +17,7 @@ class FaxEventHandler extends AbstractHistoryEventHandler
      */
     protected function getSupportedEvents(): array
     {
-        return [
-            History::EVENT_INCOMING_FAX,
-            History::EVENT_OUTGOING_FAX,
-        ];
+        return HistoryEventType::faxEvents();
     }
 
     /**
