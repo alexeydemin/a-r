@@ -13,12 +13,17 @@ use yii\data\ActiveDataProvider;
  */
 class HistorySearch extends History
 {
+    const DEFAULT_PAGE_SIZE = 20;
+
     /**
      * @inheritdoc
      */
     public function rules()
     {
-        return [];
+        return [
+            [['customer_id', 'user_id'], 'integer'],
+            [['event'], 'string'],
+        ];
     }
 
     /**
@@ -45,6 +50,9 @@ class HistorySearch extends History
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'pagination' => [
+                'pageSize' => self::DEFAULT_PAGE_SIZE,
+            ],
         ]);
 
         $dataProvider->setSort([
@@ -62,6 +70,12 @@ class HistorySearch extends History
             return $dataProvider;
         }
 
+        $query->andFilterWhere([
+            'customer_id' => $this->customer_id,
+            'user_id' => $this->user_id,
+            'event' => $this->event,
+        ]);
+
         $query->addSelect('history.*');
         $query->with([
             'customer',
@@ -73,5 +87,15 @@ class HistorySearch extends History
         ]);
 
         return $dataProvider;
+    }
+
+    /**
+     * @param array $params
+     * @return \yii\db\QueryInterface
+     */
+    public function getExportQuery($params)
+    {
+        $dataProvider = $this->search($params);
+        return $dataProvider->query;
     }
 }
