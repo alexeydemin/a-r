@@ -23,12 +23,12 @@ use yii\helpers\Html;
     </div>
 
 <?php if (isset($user)): ?>
-    <div class="bg-info"><?= $user->username; ?></div>
+    <div class="bg-info"><?= Html::encode($user->username); ?></div>
 <?php endif; ?>
 
 <?php if (isset($content) && $content): ?>
     <div class="bg-info">
-        <?php echo $content ?>
+        <?= Html::encode($content) ?>
     </div>
 <?php endif; ?>
 

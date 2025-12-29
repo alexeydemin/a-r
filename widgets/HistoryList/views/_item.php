@@ -20,21 +20,25 @@ switch ($model->event) {
             'body' => HistoryListHelper::getBodyByModel($model),
             'iconClass' => 'fa-check-square bg-yellow',
             'footerDatetime' => $model->ins_ts,
-            'footer' => isset($task->customerCreditor->name) ? "Creditor: " . $task->customerCreditor->name : ''
+            'footer' => isset($task->customerCreditor->name) ? "Creditor: " . Html::encode($task->customerCreditor->name) : ''
         ]);
         break;
     case History::EVENT_INCOMING_SMS:
     case History::EVENT_OUTGOING_SMS:
+        $sms = $model->sms;
+        if (!$sms) {
+            break;
+        }
         echo $this->render('_item_common', [
             'user' => $model->user,
             'body' => HistoryListHelper::getBodyByModel($model),
-            'footer' => $model->sms->direction == Sms::DIRECTION_INCOMING ?
+            'footer' => $sms->direction == Sms::DIRECTION_INCOMING ?
                 Yii::t('app', 'Incoming message from {number}', [
-                    'number' => $model->sms->phone_from ?? ''
+                    'number' => $sms->phone_from ?? ''
                 ]) : Yii::t('app', 'Sent message to {number}', [
-                    'number' => $model->sms->phone_to ?? ''
+                    'number' => $sms->phone_to ?? ''
                 ]),
-            'iconIncome' => $model->sms->direction == Sms::DIRECTION_INCOMING,
+            'iconIncome' => $sms->direction == Sms::DIRECTION_INCOMING,
             'footerDatetime' => $model->ins_ts,
             'iconClass' => 'icon-sms bg-dark-blue'
         ]);
@@ -42,6 +46,9 @@ switch ($model->event) {
     case History::EVENT_OUTGOING_FAX:
     case History::EVENT_INCOMING_FAX:
         $fax = $model->fax;
+        if (!$fax) {
+            break;
+        }
 
         echo $this->render('_item_common', [
             'user' => $model->user,
@@ -81,14 +88,17 @@ switch ($model->event) {
     case History::EVENT_OUTGOING_CALL:
         /** @var Call $call */
         $call = $model->call;
-        $answered = $call && $call->status == Call::STATUS_ANSWERED;
+        if (!$call) {
+            break;
+        }
+        $answered = $call->status == Call::STATUS_ANSWERED;
 
         echo $this->render('_item_common', [
             'user' => $model->user,
             'content' => $call->comment ?? '',
             'body' => HistoryListHelper::getBodyByModel($model),
             'footerDatetime' => $model->ins_ts,
-            'footer' => isset($call->applicant) ? "Called <span>{$call->applicant->name}</span>" : null,
+            'footer' => isset($call->applicant) ? "Called <span>" . Html::encode($call->applicant->name) . "</span>" : null,
             'iconClass' => $answered ? 'md-phone bg-green' : 'md-phone-missed bg-red',
             'iconIncome' => $answered && $call->direction == Call::DIRECTION_INCOMING
         ]);
