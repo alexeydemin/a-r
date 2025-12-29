@@ -1,6 +1,7 @@
 <?php
 
 use app\models\History;
+use yii\helpers\Html;
 
 /* @var $model History */
 /* @var $oldValue string */
@@ -19,7 +20,7 @@ use app\models\History;
     </div>
 
 <?php if (isset($model->user)): ?>
-    <div class="bg-info"><?= $model->user->username; ?></div>
+    <div class="bg-info"><?= Html::encode($model->user->username); ?></div>
 <?php endif; ?>
 
 <?php if (isset($content) && $content): ?>

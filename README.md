@@ -27,3 +27,37 @@
 5. Какие проблемы вы считаете первостепенными.
 6. Насколько ваш подход будет удобен в поддержке и развитии.
 7. Решение проблемы с экспортом в случае больших данных.
+
+---
+
+## Project Setup
+
+```bash
+docker compose up -d
+docker compose run --rm -u 0 php composer install
+docker compose run --rm -u 0 php ./yii migrate --interactive=0
+```
+
+Open http://localhost:8000
+
+## Refactoring Summary
+
+### Feed (History List)
+- Safe filtering by `customer_id`, `user_id`, `event`
+- Pagination with default limit (20 records)
+- Filter form in UI with Pjax support
+- XSS protection via `Html::encode()`
+- Null-checks for relations to prevent PHP notices
+
+### Export
+- Streaming CSV with batch processing (1000 records per batch)
+- Memory complexity O(batch_size) instead of O(n)
+- No `memory_limit` hacks needed
+- Clean service layer (`CsvExportService`)
+
+### Architecture
+- `HistorySearch` — query building and filtering
+- `CsvExportService` — streaming export logic
+- `HistoryListHelper` — display formatting
+- Removed `$_POST` mutation hack from old Export widget
+

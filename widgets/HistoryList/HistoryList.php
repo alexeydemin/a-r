@@ -2,8 +2,9 @@
 
 namespace app\widgets\HistoryList;
 
+use app\models\Customer;
 use app\models\search\HistorySearch;
-use app\widgets\Export\Export;
+use app\models\User;
 use yii\base\Widget;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Url;
@@ -21,7 +22,9 @@ class HistoryList extends Widget
         return $this->render('main', [
             'model' => $model,
             'linkExport' => $this->getLinkExport(),
-            'dataProvider' => $model->search(Yii::$app->request->queryParams)
+            'dataProvider' => $model->search(Yii::$app->request->queryParams),
+            'customers' => ArrayHelper::map(Customer::find()->all(), 'id', 'name'),
+            'users' => ArrayHelper::map(User::find()->all(), 'id', 'username'),
         ]);
     }
 
@@ -31,9 +34,7 @@ class HistoryList extends Widget
     private function getLinkExport()
     {
         $params = Yii::$app->getRequest()->getQueryParams();
-        $params = ArrayHelper::merge([
-            'exportType' => Export::FORMAT_CSV
-        ], $params);
+        $params['exportType'] = 'csv';
         $params[0] = 'site/export';
 
         return Url::to($params);

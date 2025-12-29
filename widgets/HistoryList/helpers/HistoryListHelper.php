@@ -5,6 +5,7 @@ namespace app\widgets\HistoryList\helpers;
 use app\models\Call;
 use app\models\Customer;
 use app\models\History;
+use yii\helpers\Html;
 
 class HistoryListHelper
 {
@@ -15,10 +16,11 @@ class HistoryListHelper
             case History::EVENT_COMPLETED_TASK:
             case History::EVENT_UPDATED_TASK:
                 $task = $model->task;
-                return "$model->eventText: " . ($task->title ?? '');
+                return $model->eventText . ": " . ($task ? Html::encode($task->title) : '');
             case History::EVENT_INCOMING_SMS:
             case History::EVENT_OUTGOING_SMS:
-                return $model->sms->message ? $model->sms->message : '';
+                $sms = $model->sms;
+                return $sms && $sms->message ? Html::encode($sms->message) : '';
             case History::EVENT_OUTGOING_FAX:
             case History::EVENT_INCOMING_FAX:
                 return $model->eventText;
@@ -34,7 +36,11 @@ class HistoryListHelper
             case History::EVENT_OUTGOING_CALL:
                 /** @var Call $call */
                 $call = $model->call;
-                return ($call ? $call->totalStatusText . ($call->getTotalDisposition(false) ? " <span class='text-grey'>" . $call->getTotalDisposition(false) . "</span>" : "") : '<i>Deleted</i> ');
+                if (!$call) {
+                    return '<i>Deleted</i>';
+                }
+                $disposition = $call->getTotalDisposition(false);
+                return $call->totalStatusText . ($disposition ? " <span class='text-grey'>" . Html::encode($disposition) . "</span>" : "");
             default:
                 return $model->eventText;
         }
